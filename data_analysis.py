@@ -1,0 +1,58 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("netflix_titles.csv")
+df = df.dropna(subset=["type", "release_year", "rating", "country", "duration"])
+
+type_count = df['type'].value_counts()
+plt.figure(figsize=(6,4))
+plt.bar(type_count.index, type_count.values, color=['red','blue'])
+plt.title("Distribution of Content Type on Netflix")
+plt.xlabel("Type of Content")
+plt.ylabel("Count")
+plt.tight_layout()
+plt.show()
+
+rating = df['rating'].value_counts()
+plt.figure(figsize=(6,6))
+plt.pie(rating, labels=rating.index, autopct='%1.1f%%', startangle=90)
+plt.title("Distribution of Ratings")
+plt.tight_layout()
+plt.show()
+
+movie = df[df['type']=='Movie'].copy()
+movie['duration_time'] = movie['duration'].str.replace('min','').astype(int)
+plt.figure(figsize=(8,5))
+plt.hist(movie['duration_time'], bins=30, color="blue", edgecolor='black')
+plt.title("Distribution of Movie Durations")
+plt.xlabel("Duration (minutes)")
+plt.ylabel("Number of Movies")
+plt.tight_layout()
+plt.show()
+
+release = df['release_year'].value_counts().sort_index()
+plt.figure(figsize=(10,5))
+plt.scatter(release.index, release.values, color='blue')
+plt.plot(release.index, release.values, color='red', linestyle='--', alpha=0.6)
+plt.title("Content Releases Over the Years")
+plt.xlabel("Release Year")
+plt.ylabel("Number of Titles")
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(6,5))
+plt.boxplot(movie['duration_time'], vert=True, patch_artist=True)
+plt.title("Box Plot of Movie Durations")
+plt.ylabel("Duration (minutes)")
+plt.tight_layout()
+plt.show()
+
+country_type = df.groupby(['country','type']).size().unstack().fillna(0)
+top_countries = country_type.sum(axis=1).sort_values(ascending=False).head(10)
+top_countries_data = country_type.loc[top_countries.index]
+top_countries_data.plot(kind='bar', stacked=True, figsize=(10,6))
+plt.title("Top 10 Countries by Content Type")
+plt.xlabel("Country")
+plt.ylabel("Number of Titles")
+plt.tight_layout()
+plt.show()
